@@ -7,7 +7,6 @@ namespace Revolution\Line\Converse;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Pipeline\Pipeline;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Laravel\Converse\BotEvents\Message;
 use Laravel\Converse\Cards\Card;
@@ -19,7 +18,6 @@ use Laravel\Converse\Markdown;
 use Laravel\Converse\SentMessage;
 use Laravel\Converse\Thread;
 use Laravel\Converse\User;
-use LINE\Constants\HTTPHeader;
 use LINE\Parser\EventRequestOptions;
 use LINE\Parser\EventRequestParser;
 use LINE\Parser\Exception\InvalidEventRequestException;
@@ -48,7 +46,7 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
         $events = $this->parseEvent($payload);
 
         foreach ($events as $event) {
-            info('event', json_decode($event->jsonSerialize()));
+            info('event', json_decode($event->jsonSerialize(), true));
 
             if (! $event instanceof MessageEvent) {
                 continue;
@@ -73,8 +71,8 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
 
     /**
      * @return Event[]
-     * @throws InvalidSignatureException
      *
+     * @throws InvalidSignatureException
      * @throws InvalidEventRequestException
      */
     public function parseEvent(array $payload): array
