@@ -45,24 +45,25 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
         info('events', $payload);
 
         yield from $this->parseEvent($payload)
-            ->filter(fn ($event) => $event instanceof MessageEvent)
-            ->lazy()
+            ->filter(function ($event) {
+                return $event instanceof MessageEvent && $event->getMessage() instanceof TextMessageContent;
+            })
             ->each(function (MessageEvent $event) {
                 $message = $event->getMessage();
                 if (! $message instanceof TextMessageContent) {
-                    return;
+                    return null;
                 }
 
                 $thread = $this->thread($event);
                 $thread->putMeta('reply_token', $event->getReplyToken());
 
-                yield Message::make(
+                return Message::make(
                     thread: $thread,
                     text: $message->getText(),
                     user: $this->user($event),
                     sentAt: CarbonImmutable::parse($event->getTimestamp(), timezone: 'UTC'),
                 )->withId($message->getId())->withEventId($event->getWebhookEventId());
-            });
+            })->lazy();
     }
 
     /**
