@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Laravel\Converse\BotEvents\Message;
 use Laravel\Converse\Cards\Card;
 use Laravel\Converse\Contracts\Drivers\ReceivesWebhooks;
+use Laravel\Converse\Contracts\Drivers\SupportsCreateInlineResponses;
 use Laravel\Converse\Contracts\Drivers\SupportsUpdateStatuses;
 use Laravel\Converse\Drivers\Driver;
 use Laravel\Converse\Enums\ThreadStatus;
@@ -30,8 +31,9 @@ use LINE\Webhook\Model\TextMessageContent;
 use LINE\Webhook\Model\UserSource;
 use Revolution\Line\Facades\Bot;
 use Revolution\Line\Messaging\Http\Middleware\ValidateSignature;
+use Symfony\Component\HttpFoundation\Response;
 
-class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatuses
+class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlineResponses, SupportsUpdateStatuses
 {
     /**
      * Convert the webhook payload into bot events.
@@ -198,5 +200,10 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
             ->through(ValidateSignature::class)
             ->finally(fn ($request) => false)
             ->then(fn ($request) => true);
+    }
+
+    public function createInlineResponse(Request $request): ?Response
+    {
+        return response()->json(['status' => 'ok']);
     }
 }
