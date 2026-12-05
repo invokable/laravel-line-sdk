@@ -48,7 +48,7 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
             ->filter(function ($event) {
                 return $event instanceof MessageEvent && $event->getMessage() instanceof TextMessageContent;
             })
-            ->each(function (MessageEvent $event) {
+            ->map(function (MessageEvent $event) {
                 $message = $event->getMessage();
                 if (! $message instanceof TextMessageContent) {
                     return null;
