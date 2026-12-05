@@ -44,42 +44,42 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
     {
         info('events', $payload);
 
-        yield from $this->parseEvent($payload)
-            ->filter(function ($event) {
-                return $event instanceof MessageEvent && $event->getMessage() instanceof TextMessageContent;
-            })
-            ->map(function (MessageEvent $event) {
-                $message = $event->getMessage();
-                if (! $message instanceof TextMessageContent) {
-                    return null;
-                }
+        $events = $this->parseEvent($payload);
 
-                $thread = $this->thread($event);
-                $thread->putMeta('reply_token', $event->getReplyToken());
+        foreach ($events as $event) {
+            if ($event instanceof MessageEvent) {
+                continue;
+            }
 
-                return Message::make(
-                    thread: $thread,
-                    text: $message->getText(),
-                    user: $this->user($event),
-                    sentAt: CarbonImmutable::parse($event->getTimestamp(), timezone: 'UTC'),
-                )->withId($message->getId())->withEventId($event->getWebhookEventId());
-            })->lazy();
+            $message = $event->getMessage();
+            if (! $message instanceof TextMessageContent) {
+                continue;
+            }
+
+            $thread = $this->thread($event);
+            $thread->putMeta('reply_token', $event->getReplyToken());
+
+            yield Message::make(
+                thread: $thread,
+                text: $message->getText(),
+                user: $this->user($event),
+                sentAt: CarbonImmutable::parse($event->getTimestamp(), timezone: 'UTC'),
+            )->withId($message->getId())->withEventId($event->getWebhookEventId());
+        }
     }
 
     /**
      * @throws InvalidEventRequestException
      * @throws InvalidSignatureException
      */
-    public function parseEvent(array $payload): Collection
+    public function parseEvent(array $payload): array
     {
-        $events = EventRequestParser::parseEventRequest(
+        return EventRequestParser::parseEventRequest(
             body: json_encode($payload),
             channelSecret: config('line.bot.channel_secret'),
             signature: 'skip',
             options: new EventRequestOptions(fn () => true),
         )->getEvents();
-
-        return collect($events);
     }
 
     protected function thread(MessageEvent $event): Thread
