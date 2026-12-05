@@ -204,6 +204,8 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlin
 
     public function createInlineResponse(Request $request): ?Response
     {
+        info('createInlineResponse', $request->all());
+
         return response()->json(['status' => 'ok']);
     }
 }
