@@ -24,6 +24,7 @@ use LINE\Parser\EventRequestOptions;
 use LINE\Parser\EventRequestParser;
 use LINE\Parser\Exception\InvalidEventRequestException;
 use LINE\Parser\Exception\InvalidSignatureException;
+use LINE\Webhook\Model\Event;
 use LINE\Webhook\Model\GroupSource;
 use LINE\Webhook\Model\MessageEvent;
 use LINE\Webhook\Model\RoomSource;
@@ -47,6 +48,8 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
         $events = $this->parseEvent($payload);
 
         foreach ($events as $event) {
+            info('event', json_decode($event->jsonSerialize()));
+
             if (! $event instanceof MessageEvent) {
                 continue;
             }
@@ -69,8 +72,10 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
     }
 
     /**
-     * @throws InvalidEventRequestException
+     * @return Event[]
      * @throws InvalidSignatureException
+     *
+     * @throws InvalidEventRequestException
      */
     public function parseEvent(array $payload): array
     {
@@ -149,6 +154,8 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function sendMessage(Thread $thread, Card|string|Markdown $content): SentMessage
     {
+        info('thread', $thread->toArray());
+
         return $this->forThread($thread, function () use ($thread, $content): SentMessage {
             $text = $content instanceof Markdown ? $content->content() : $content;
 
@@ -178,6 +185,8 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function verify(Request $request): bool
     {
+        info('verify', $request->all());
+
         return app(Pipeline::class)
             ->send($request)
             ->through(ValidateSignature::class)
