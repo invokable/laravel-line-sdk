@@ -52,6 +52,10 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
                 continue;
             }
 
+            if ($event->getMode() !== 'active') {
+                continue;
+            }
+
             $message = $event->getMessage();
             if (! $message instanceof TextMessageContent) {
                 continue;
@@ -59,12 +63,13 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
 
             $thread = $this->thread($event);
             $thread->putMeta('reply_token', $event->getReplyToken());
+            info('thread', $thread->toArray());
 
             yield Message::make(
                 thread: $thread,
                 text: $message->getText(),
                 user: $this->user($event),
-                sentAt: CarbonImmutable::parse($event->getTimestamp(), timezone: 'UTC'),
+                sentAt: CarbonImmutable::createFromTimestamp($event->getTimestamp(), timezone: 'UTC'),
             )->withId($message->getId())->withEventId($event->getWebhookEventId());
         }
     }
@@ -152,7 +157,8 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function sendMessage(Thread $thread, Card|string|Markdown $content): SentMessage
     {
-        info('thread', $thread->toArray());
+        info('sendMessage.thread', $thread->toArray());
+        info('sendMessage.content', [$content]);
 
         return $this->forThread($thread, function () use ($thread, $content): SentMessage {
             $text = $content instanceof Markdown ? $content->content() : $content;
@@ -162,7 +168,7 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
             /** @var \LINE\Clients\MessagingApi\Model\SentMessage $sendMessage */
             $sendMessage = head($response->getSentMessages());
 
-            return new SentMessage($thread, $sendMessage->getId(), json_decode($response->jsonSerialize()));
+            return new SentMessage($thread, $sendMessage->getId(), json_decode((string) $response));
         });
     }
 
