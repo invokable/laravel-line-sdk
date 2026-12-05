@@ -174,6 +174,8 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
 
     public function updateStatus(Thread $thread, ThreadStatus|string|null $status = null): void
     {
+        info('updateStatus', $thread->toArray());
+
         if ($status === ThreadStatus::Idle) {
             return;
         }
