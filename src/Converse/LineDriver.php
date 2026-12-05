@@ -20,6 +20,7 @@ use Laravel\Converse\SentMessage;
 use Laravel\Converse\Thread;
 use Laravel\Converse\User;
 use LINE\Constants\HTTPHeader;
+use LINE\Parser\EventRequestOptions;
 use LINE\Parser\EventRequestParser;
 use LINE\Parser\Exception\InvalidEventRequestException;
 use LINE\Parser\Exception\InvalidSignatureException;
@@ -33,8 +34,6 @@ use Revolution\Line\Messaging\Http\Middleware\ValidateSignature;
 
 class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatuses
 {
-    protected ?string $signature = null;
-
     /**
      * Convert the webhook payload into bot events.
      *
@@ -72,12 +71,11 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function parseEvent(array $payload): Collection
     {
-        info('signature', [$this->signature]);
-
         $events = EventRequestParser::parseEventRequest(
             body: json_encode($payload),
             channelSecret: config('line.bot.channel_secret'),
-            signature: $this->signature,
+            signature: '',
+            options: new EventRequestOptions(fn () => true),
         )->getEvents();
 
         return collect($events);
@@ -179,9 +177,6 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function verify(Request $request): bool
     {
-        $this->signature = $request->header(HTTPHeader::LINE_SIGNATURE);
-        info('signature', [$this->signature]);
-
         return app(Pipeline::class)
             ->send($request)
             ->through(ValidateSignature::class)
