@@ -8,10 +8,13 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Http;
 use Laravel\Converse\BotEvents\Message;
 use Laravel\Converse\Cards\Card;
 use Laravel\Converse\Contracts\Drivers\ReceivesWebhooks;
+use Laravel\Converse\Contracts\Drivers\SupportsUpdateStatuses;
 use Laravel\Converse\Drivers\Driver;
+use Laravel\Converse\Enums\ThreadStatus;
 use Laravel\Converse\Markdown;
 use Laravel\Converse\SentMessage;
 use Laravel\Converse\Thread;
@@ -28,7 +31,7 @@ use LINE\Webhook\Model\UserSource;
 use Revolution\Line\Facades\Bot;
 use Revolution\Line\Messaging\Http\Middleware\ValidateSignature;
 
-class LineDriver extends Driver implements ReceivesWebhooks
+class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatuses
 {
     /**
      * Convert the webhook payload into bot events.
@@ -85,6 +88,7 @@ class LineDriver extends Driver implements ReceivesWebhooks
                 connection: $this->connection(),
                 channel: $source->getUserId(),
                 id: $source->getUserId(),
+                user: new User(id: $source->getUserId()),
             );
         }
 
@@ -93,6 +97,7 @@ class LineDriver extends Driver implements ReceivesWebhooks
                 connection: $this->connection(),
                 channel: $source->getGroupId(),
                 id: $source->getGroupId(),
+                user: new User(id: $source->getUserId()),
             );
         }
 
@@ -101,6 +106,7 @@ class LineDriver extends Driver implements ReceivesWebhooks
                 connection: $this->connection(),
                 channel: $source->getRoomId(),
                 id: $source->getRoomId(),
+                user: new User(id: $source->getUserId()),
             );
         }
 
@@ -150,6 +156,18 @@ class LineDriver extends Driver implements ReceivesWebhooks
 
             return new SentMessage($thread, $sendMessage->getId(), json_decode($response->jsonSerialize()));
         });
+    }
+
+    public function updateStatus(Thread $thread, ThreadStatus|string|null $status = null): void
+    {
+        if ($status === ThreadStatus::Idle) {
+            return;
+        }
+
+        Http::line()->post('v2/bot/chat/loading/start', [
+            'chatId' => $thread->user()->id(),
+            'loadingSeconds' => 60,
+        ]);
     }
 
     /**
