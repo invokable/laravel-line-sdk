@@ -33,7 +33,7 @@ use Revolution\Line\Messaging\Http\Middleware\ValidateSignature;
 
 class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatuses
 {
-    protected ?string $signature;
+    protected ?string $signature = null;
 
     /**
      * Convert the webhook payload into bot events.
