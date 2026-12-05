@@ -33,6 +33,8 @@ use Revolution\Line\Messaging\Http\Middleware\ValidateSignature;
 
 class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatuses
 {
+    protected ?string $signature;
+
     /**
      * Convert the webhook payload into bot events.
      *
@@ -41,6 +43,8 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function events(array $payload): iterable
     {
+        info('events', $payload);
+
         yield $this->parseEvent($payload)
             ->filter(fn ($event) => $event instanceof MessageEvent)
             ->lazy()
@@ -68,12 +72,12 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function parseEvent(array $payload): Collection
     {
-        $signature = request()->header(HTTPHeader::LINE_SIGNATURE);
+        info('signature', [$this->signature]);
 
         $events = EventRequestParser::parseEventRequest(
             body: json_encode($payload),
             channelSecret: config('line.bot.channel_secret'),
-            signature: $signature
+            signature: $this->signature,
         )->getEvents();
 
         return collect($events);
@@ -175,6 +179,9 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function verify(Request $request): bool
     {
+        $this->signature = $request->header(HTTPHeader::LINE_SIGNATURE);
+        info('signature', [$this->signature]);
+
         return app(Pipeline::class)
             ->send($request)
             ->through(ValidateSignature::class)
