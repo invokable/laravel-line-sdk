@@ -46,7 +46,7 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
         $events = $this->parseEvent($payload);
 
         foreach ($events as $event) {
-            info('event', json_decode($event->jsonSerialize(), true));
+            info('event', json_decode((string) $event, true));
 
             if (! $event instanceof MessageEvent) {
                 continue;
