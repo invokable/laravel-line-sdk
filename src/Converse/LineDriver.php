@@ -44,7 +44,7 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
     {
         info('events', $payload);
 
-        yield $this->parseEvent($payload)
+        yield from $this->parseEvent($payload)
             ->filter(fn ($event) => $event instanceof MessageEvent)
             ->lazy()
             ->each(function (MessageEvent $event) {
