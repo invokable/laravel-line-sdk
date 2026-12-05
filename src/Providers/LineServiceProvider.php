@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Revolution\Line\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use Laravel\Converse\Facades\Converse;
 use LINE\Clients\MessagingApi\Api\MessagingApiApi;
 use LINE\Clients\MessagingApi\Configuration;
 use Revolution\Line\Contracts\BotFactory;
 use Revolution\Line\Contracts\WebhookHandler;
+use Revolution\Line\Converse\LineDriver;
 use Revolution\Line\Messaging\BotClient;
 use Revolution\Line\Messaging\Http\Actions\WebhookEventDispatcher;
 
@@ -57,6 +59,8 @@ class LineServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configurePublishing();
+
+        $this->bootConverse();
     }
 
     /**
@@ -75,5 +79,12 @@ class LineServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../../stubs/listeners' => $this->app->path('Listeners'),
         ], 'line-listeners');
+    }
+
+    protected function bootConverse(): void
+    {
+        if (class_exists(Converse::class)) {
+            Converse::extend('line', fn ($app, array $config) => new LineDriver($config));
+        }
     }
 }

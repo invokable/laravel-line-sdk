@@ -18,7 +18,8 @@
     "require-dev": {
         "orchestra/testbench": "^10.0||^11.0",
         "laravel/pint": "^1.22",
-        "revolution/laravel-boost-copilot-cli": "^2.2"
+        "revolution/laravel-boost-copilot-cli": "^2.2",
+        "laravel/converse": "^1.1"
     },
     "autoload": {
         "psr-4": {
