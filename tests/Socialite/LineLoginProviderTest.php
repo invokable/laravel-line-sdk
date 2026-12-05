@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Socialite;
 
 use Laravel\Socialite\Facades\Socialite;

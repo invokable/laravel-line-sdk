@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests;
 
-use Illuminate\Foundation\Application;
 use Laravel\Socialite\SocialiteServiceProvider;
 use Revolution\Line\Facades\Bot;
 use Revolution\Line\Providers\LineServiceProvider;

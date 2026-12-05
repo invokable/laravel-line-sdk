@@ -1,11 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Listeners\Line;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use LINE\Webhook\Model\FollowEvent;
-use LINE\Webhook\Model\GroupSource;
 use LINE\Webhook\Model\UserSource;
 
 class FollowListener

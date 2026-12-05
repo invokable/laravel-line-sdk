@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Messaging;
 
 use Illuminate\Support\Facades\Event;

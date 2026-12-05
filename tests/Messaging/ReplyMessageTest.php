@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Messaging;
 
 use LINE\Clients\MessagingApi\Api\MessagingApiApi;

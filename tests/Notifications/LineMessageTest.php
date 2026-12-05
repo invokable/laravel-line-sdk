@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Notifications;
 
 use LINE\Clients\MessagingApi\Model\AllMentionTarget;

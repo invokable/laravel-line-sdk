@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Revolution\Line\Messaging\Http\Actions;
 
 use Illuminate\Http\Request;

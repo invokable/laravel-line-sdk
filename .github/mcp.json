@@ -2,8 +2,9 @@
     "mcpServers": {
         "laravel-boost": {
             "type": "local",
-            "command": "./vendor/bin/testbench",
+            "command": "php",
             "args": [
+                "vendor/bin/testbench",
                 "boost:mcp"
             ],
             "tools": [

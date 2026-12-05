@@ -2,15 +2,12 @@
     "agents": [
         "copilot-cli"
     ],
+    "cloud": false,
     "guidelines": true,
     "mcp": true,
-    "nightwatch_mcp": false,
-    "packages": [
-        "revolution/laravel-boost-copilot-cli"
-    ],
+    "nightwatch": false,
     "sail": false,
     "skills": [
-        "laravel-best-practices",
-        "socialite-development"
+        "infer-conventions"
     ]
 }

@@ -1,14 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Listeners\Line;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use LINE\Webhook\Model\GroupSource;
 use LINE\Webhook\Model\JoinEvent;
-use LINE\Webhook\Model\RoomSource;
-use LINE\Webhook\Model\StickerMessageContent;
-use LINE\Webhook\Model\TextMessageContent;
 
 class JoinListener
 {

@@ -1,9 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Listeners\Line;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
 use LINE\Clients\MessagingApi\ApiException;
 use LINE\Webhook\Model\MessageEvent;
 use LINE\Webhook\Model\StickerMessageContent;
