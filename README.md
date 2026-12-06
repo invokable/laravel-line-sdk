@@ -14,7 +14,7 @@
 - Including Socialite drivers(LINE Login)
 
 ## Requirements
-- PHP >= 8.3
+- PHP >= 8.4
 - Laravel >= 12.0
 
 ## Installation
