@@ -10,7 +10,7 @@ php artisan converse:install
 ## 設定
 
 `config/converse.php`の`connections`に追加。
-通常は`config/line.php`と同じ設定を使用する。
+通常は`config/line.php`と同じ`channel_token`と`channel_secret`を使用する。
 ```php
     'connections' => [
         'line' => [
