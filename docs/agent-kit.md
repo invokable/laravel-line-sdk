@@ -1,36 +1,39 @@
 # Agent Kit
 
-[Laravel Agent Kit](https://github.com/laravel/agent-kit) を使った新規LINEチャットボットの作り方。
+How to build a new LINE chatbot with [Laravel Agent Kit](https://github.com/laravel/agent-kit).
 
-## アプリケーションの作成
+## Create the application
 
 ```shell
 composer create-project laravel/agent-kit line-bot
 ```
 
-チャットボットを動かすにはデータベースとキューが必要。
+The chatbot needs a database and a queue, so set both up as part of the project setup.
 
-## AIプロバイダー
+## AI provider
 
-好みで設定。
+Configure whichever AI provider you prefer.
 
-## LINE SDKのインストール
-```
+## Install the LINE SDK
+
+```shell
 composer require revolution/laravel-line-sdk
 ```
 
-[LINE Developers console](https://developers.line.biz/) で新規チャンネルを作り、チャネルアクセストークン（長期）とチャネルシークレットを取得し、`.env`で設定。
+Create a new channel in the [LINE Developers console](https://developers.line.biz/), get a (long-lived) channel access token and the channel secret, and set them in `.env`.
 
-```
+```dotenv
 LINE_BOT_CHANNEL_TOKEN=
 LINE_BOT_CHANNEL_SECRET=
 ```
 
-QRコードを使ってボットを友達として追加。
+Add the bot as a friend using the QR code shown in the console.
 
-ボットをグループに参加させるには [LINE Official Account Manager](https://manager.line.biz/) で許可する変更が必要。デフォルトでは許可してない。
+To let the bot join group chats, allow it in the [LINE Official Account Manager](https://manager.line.biz/). Group participation is not allowed by default.
 
 ## config/converse.php
+
+Add a `line` connection. It uses the credentials from `.env` above.
 
 ```php
 'connections' => [
@@ -42,7 +45,7 @@ QRコードを使ってボットを友達として追加。
 
 ## routes/bot.php
 
-Agent KitではAssistantエージェントが最初から作られているので`connections()`で`line`を指定するだけで使えるようになる。
+Agent Kit already creates an `Assistant` agent, so just add `line` to its `connections()`.
 
 ```php
 use App\Ai\Agents\Assistant;
@@ -52,13 +55,13 @@ Converse::agent('assistant', Assistant::class)
     ->connections(['line']);
 ```
 
-## デプロイ
+## Deploy
 
-自分一人で使うだけなら [Laravel Cloud](https://cloud.laravel.com/) にデプロイするのが一番簡単で低コスト。独自ドメインは不要で`laravel.cloud`で十分。
+If the bot is only for your own use, deploying to [Laravel Cloud](https://cloud.laravel.com/) is the easiest and cheapest option. A custom domain is not required; the `laravel.cloud` domain is enough.
 
 ## Webhook
 
-LINE Developers consoleでWebhook URLを登録。
+Register the webhook URL in the LINE Developers console.
 
 ```
 https://example.com/converse/assistant/line
