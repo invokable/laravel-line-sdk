@@ -7,9 +7,9 @@ composer require laravel/converse
 php artisan converse:install
 ```
 
-## config/converse.php
+## 設定
 
-`connections`に追加。
+`config/converse.php`の`connections`に追加。
 通常は`config/line.php`と同じ設定を使用する。
 ```php
     'connections' => [
@@ -32,10 +32,12 @@ php artisan converse:install
 
 ## Webhook
 
+ルーティングは`converse/{bot}/{connection}`なので複数のURLを使用できる。
+
 ```
-https://.../converse/{agent}/line
+https://.../converse/{bot}/line
 ```
 
 ```
-https://.../converse/{agent}/line2
+https://.../converse/{bot}/line2
 ```
