@@ -2,6 +2,10 @@
 
 I'm not going to write all the changes.
 
+## v4.3.0 (2026-12-06)
+- Introduce LineDriver for Laravel Converse
+- Drop PHP8.3 support
+
 ## v4.2.0 (2026-02-22)
 - Laravel 13 support
 - Drop Laravel11/PHP8.2 support
