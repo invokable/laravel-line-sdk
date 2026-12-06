@@ -12,3 +12,4 @@ phpunit.xml export-ignore
 pint.json export-ignore
 boost.json export-ignore
 testbench.yaml export-ignore
+/workbench export-ignore
