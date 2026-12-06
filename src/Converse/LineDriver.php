@@ -81,7 +81,7 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
     {
         return EventRequestParser::parseEventRequest(
             body: json_encode($payload),
-            channelSecret: config('line.bot.channel_secret'),
+            channelSecret: $this->config['channel_secret'] ?? config('line.bot.channel_secret'),
             signature: 'skip',
             options: new EventRequestOptions(fn () => true),
         )->getEvents();
