@@ -18,6 +18,8 @@ use Laravel\Converse\Markdown;
 use Laravel\Converse\SentMessage;
 use Laravel\Converse\Thread;
 use Laravel\Converse\User;
+use LINE\Clients\MessagingApi\Api\MessagingApiApi;
+use LINE\Clients\MessagingApi\Configuration;
 use LINE\Parser\EventRequestOptions;
 use LINE\Parser\EventRequestParser;
 use LINE\Webhook\Model\Event;
@@ -28,6 +30,7 @@ use LINE\Webhook\Model\TextMessageContent;
 use LINE\Webhook\Model\UserMentionee;
 use LINE\Webhook\Model\UserSource;
 use Revolution\Line\Facades\Bot;
+use Revolution\Line\Messaging\BotClient;
 use Revolution\Line\Messaging\Http\Middleware\ValidateSignature;
 
 class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatuses
@@ -43,8 +46,6 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
         $events = $this->parseEvent($payload);
 
         foreach ($events as $event) {
-            info('event', json_decode((string) $event, true));
-
             if (! $event instanceof MessageEvent) {
                 continue;
             }
@@ -169,7 +170,9 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
         return $this->forThread($thread, function () use ($thread, $content): SentMessage {
             $text = $content instanceof Markdown ? $content->content() : $content;
 
-            $response = Bot::reply(token: $thread->meta('reply_token'))->text($text);
+            $response = Bot::unless(empty($this->config['channel_token']), function (BotClient $bot) {
+                $bot->botUsing($this->bot());
+            })->reply(token: $thread->meta('reply_token'))->text($text);
 
             /** @var \LINE\Clients\MessagingApi\Model\SentMessage $sendMessage */
             $sendMessage = head($response->getSentMessages());
@@ -191,10 +194,19 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatu
      */
     public function verify(Request $request): bool
     {
+        $secret = empty($this->config['channel_secret']) ? '' : ':'.$this->config['channel_secret'];
+
         return app(Pipeline::class)
             ->send($request)
-            ->through(ValidateSignature::class)
+            ->through(ValidateSignature::class.$secret)
             ->finally(fn ($request) => false)
             ->then(fn ($request) => true);
+    }
+
+    protected function bot(): MessagingApiApi
+    {
+        $config = (new Configuration)->setAccessToken($this->config['channel_token'] ?? '');
+
+        return new MessagingApiApi(config: $config);
     }
 }

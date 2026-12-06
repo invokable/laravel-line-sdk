@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Revolution\Line\Messaging;
 
 use BadMethodCallException;
+use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
 use LINE\Clients\MessagingApi\Api\MessagingApiApi;
 use Revolution\Line\Contracts\BotFactory;
@@ -13,6 +14,7 @@ use Revolution\Line\Messaging\Concerns\Replyable;
 
 class BotClient implements BotFactory
 {
+    use Conditionable;
     use EventParser;
     use Macroable {
         __call as macroCall;
