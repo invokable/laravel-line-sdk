@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use Laravel\Converse\ConverseServiceProvider;
 use Laravel\Socialite\SocialiteServiceProvider;
 use Revolution\Line\Facades\Bot;
 use Revolution\Line\Providers\LineServiceProvider;
@@ -24,6 +25,7 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
             MacroServiceProvider::class,
             LineSocialiteServiceProvider::class,
             SocialiteServiceProvider::class,
+            ConverseServiceProvider::class,
         ];
     }
 

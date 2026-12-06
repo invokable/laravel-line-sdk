@@ -17,11 +17,11 @@ class ValidateSignature
      *
      * @throws InvalidSignatureException
      */
-    public function handle(Request $request, Closure $next): mixed
+    public function handle(Request $request, Closure $next, ?string $secret = null): mixed
     {
         abort_unless($request->hasHeader(HTTPHeader::LINE_SIGNATURE), 400, 'Request does not contain signature');
 
-        abort_unless($this->validateSignature($request), 400, 'Invalid signature has given');
+        abort_unless($this->validateSignature($request, $secret), 400, 'Invalid signature has given');
 
         abort_if($request->missing('events'), 400, 'Invalid event request');
 
@@ -31,11 +31,11 @@ class ValidateSignature
     /**
      * @throws InvalidSignatureException
      */
-    protected function validateSignature(Request $request): bool
+    protected function validateSignature(Request $request, ?string $secret = null): bool
     {
         return SignatureValidator::validateSignature(
             $request->getContent(),
-            config('line.bot.channel_secret'),
+            $secret ?? config('line.bot.channel_secret'),
             $request->header(HTTPHeader::LINE_SIGNATURE)
         );
     }

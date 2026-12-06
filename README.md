@@ -14,7 +14,7 @@
 - Including Socialite drivers(LINE Login)
 
 ## Requirements
-- PHP >= 8.3
+- PHP >= 8.4
 - Laravel >= 12.0
 
 ## Installation
@@ -99,6 +99,8 @@ Bot returns same message.
 - [Messaging API / Bot](./docs/bot.md)
 - [Socialite](./docs/socialite.md)
 - [Notifications](./docs/notification.md)
+- [Laravel Converse](./docs/converse.md)
+- [Laravel Agent Kit](./docs/agent-kit.md)
 
 ## Demo
 https://github.com/invokable/laravel-line-project
