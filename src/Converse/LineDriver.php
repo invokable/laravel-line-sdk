@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Http;
 use Laravel\Converse\BotEvents\Message;
 use Laravel\Converse\Cards\Card;
 use Laravel\Converse\Contracts\Drivers\ReceivesWebhooks;
-use Laravel\Converse\Contracts\Drivers\SupportsCreateInlineResponses;
 use Laravel\Converse\Contracts\Drivers\SupportsUpdateStatuses;
 use Laravel\Converse\Drivers\Driver;
 use Laravel\Converse\Enums\ThreadStatus;
@@ -23,17 +22,18 @@ use LINE\Parser\EventRequestOptions;
 use LINE\Parser\EventRequestParser;
 use LINE\Parser\Exception\InvalidEventRequestException;
 use LINE\Parser\Exception\InvalidSignatureException;
+use LINE\Parser\ParsedEvents;
 use LINE\Webhook\Model\Event;
 use LINE\Webhook\Model\GroupSource;
 use LINE\Webhook\Model\MessageEvent;
 use LINE\Webhook\Model\RoomSource;
 use LINE\Webhook\Model\TextMessageContent;
+use LINE\Webhook\Model\UserMentionee;
 use LINE\Webhook\Model\UserSource;
 use Revolution\Line\Facades\Bot;
 use Revolution\Line\Messaging\Http\Middleware\ValidateSignature;
-use Symfony\Component\HttpFoundation\Response;
 
-class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlineResponses, SupportsUpdateStatuses
+class LineDriver extends Driver implements ReceivesWebhooks, SupportsUpdateStatuses
 {
     /**
      * Convert the webhook payload into bot events.
@@ -43,8 +43,6 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlin
      */
     public function events(array $payload): iterable
     {
-        info('events', $payload);
-
         $events = $this->parseEvent($payload);
 
         foreach ($events as $event) {
@@ -65,22 +63,21 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlin
 
             $thread = $this->thread($event);
             $thread->putMeta('reply_token', $event->getReplyToken());
-            info('thread', $thread->toArray());
 
             yield Message::make(
                 thread: $thread,
                 text: $message->getText(),
                 user: $this->user($event),
-                sentAt: CarbonImmutable::createFromTimestamp($event->getTimestamp(), timezone: 'UTC'),
-            )->withId($message->getId())->withEventId($event->getWebhookEventId());
+                sentAt: CarbonImmutable::createFromTimestampMsUTC($event->getTimestamp()),
+            )->withId($message->getId())
+                ->withEventId($event->getWebhookEventId())
+                ->withDirectMessage($event->getSource() instanceof UserSource)
+                ->withMention($this->isSelf($message));
         }
     }
 
     /**
      * @return Event[]
-     *
-     * @throws InvalidSignatureException
-     * @throws InvalidEventRequestException
      */
     public function parseEvent(array $payload): array
     {
@@ -102,6 +99,7 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlin
                 channel: $source->getUserId(),
                 id: $source->getUserId(),
                 user: new User(id: $source->getUserId()),
+                directMessage: true,
             );
         }
 
@@ -135,23 +133,35 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlin
 
         if ($source instanceof UserSource) {
             return new User(
-                id: $source->getUserId()
+                id: $source->getUserId(),
             );
         }
 
         if ($source instanceof GroupSource) {
             return new User(
-                id: $source->getUserId()
+                id: $source->getUserId(),
             );
         }
 
         if ($source instanceof RoomSource) {
             return new User(
-                id: $source->getUserId()
+                id: $source->getUserId(),
             );
         }
 
         return User::anonymous();
+    }
+
+    protected function isSelf(TextMessageContent $message): bool
+    {
+        $mentionees = $message->getMention()->getMentionees();
+
+        /** @var UserMentionee $mentionee */
+        if (array_any($mentionees, fn ($mentionee) => $mentionee->getIsSelf())) {
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -159,9 +169,6 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlin
      */
     public function sendMessage(Thread $thread, Card|string|Markdown $content): SentMessage
     {
-        info('sendMessage.thread', $thread->toArray());
-        info('sendMessage.content', [$content]);
-
         return $this->forThread($thread, function () use ($thread, $content): SentMessage {
             $text = $content instanceof Markdown ? $content->content() : $content;
 
@@ -170,18 +177,12 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlin
             /** @var \LINE\Clients\MessagingApi\Model\SentMessage $sendMessage */
             $sendMessage = head($response->getSentMessages());
 
-            return new SentMessage($thread, $sendMessage->getId(), json_decode((string) $response));
+            return new SentMessage($thread, $sendMessage->getId(), json_decode((string) $response, true));
         });
     }
 
     public function updateStatus(Thread $thread, ThreadStatus|string|null $status = null): void
     {
-        info('updateStatus', $thread->toArray());
-
-        if ($status === ThreadStatus::Idle) {
-            return;
-        }
-
         Http::line()->post('v2/bot/chat/loading/start', [
             'chatId' => $thread->user()->id(),
             'loadingSeconds' => 60,
@@ -193,19 +194,10 @@ class LineDriver extends Driver implements ReceivesWebhooks, SupportsCreateInlin
      */
     public function verify(Request $request): bool
     {
-        info('verify', $request->all());
-
         return app(Pipeline::class)
             ->send($request)
             ->through(ValidateSignature::class)
             ->finally(fn ($request) => false)
             ->then(fn ($request) => true);
-    }
-
-    public function createInlineResponse(Request $request): ?Response
-    {
-        info('createInlineResponse', $request->all());
-
-        return response()->json(['status' => 'ok']);
     }
 }
